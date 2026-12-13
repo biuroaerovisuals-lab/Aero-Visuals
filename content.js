@@ -1,7 +1,7 @@
 /* TREŚĆ STRONY — ten plik tworzy panel admin.html. */
 window.SITE_CONTENT = {
   "ogolne": {
-    "marka": "Aero Visuals.com",
+    "marka": "Aero Visuals",
     "stopka": "Licencje A1 · A2 · A3 — loty zgodne z przepisami EASA. © 2026"
   },
   "kontakt": {
@@ -446,7 +446,7 @@ window.SITE_CONTENT = {
     "naglowek": "Jak wygląda zlecenie krok po kroku.",
     "kroki": [
       {
-        "tytul": "Rozmowa i wycena mmmmmmmmmmm",
+        "tytul": "Rozmowa i wycena ",
         "tekst": "Piszesz do mnie z pomysłem — ustalamy zakres, termin i cenę, dopasowaną do Twoich potrzeb."
       },
       {
