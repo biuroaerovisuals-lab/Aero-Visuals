@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel edycji — Aero Visuals</title>
+<script src="content.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f1efe9;color:#0c1620;font-size:15px;line-height:1.5}
+  button{font-family:inherit;cursor:pointer}
+  .top{position:sticky;top:0;z-index:20;background:#0b1622;color:#f6f3ec;padding:12px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .top h1{font-size:17px;font-weight:600;margin-right:auto}
+  .top h1 small{display:block;font-weight:400;font-size:12px;color:#a9b3bd}
+  .btn{border:1px solid rgba(246,243,236,.35);color:#f6f3ec;background:transparent;padding:9px 14px;border-radius:6px;font-size:14px}
+  .btn:hover{background:rgba(246,243,236,.1)}
+  .btn.primary{background:#e8934a;border-color:#e8934a;color:#0b1622;font-weight:600}
+  .btn.primary:hover{background:#f2b076}
+  .layout{display:grid;grid-template-columns:200px minmax(340px,1fr) minmax(0,1.15fr);min-height:calc(100vh - 62px)}
+  .side{background:#fbf9f4;border-right:1px solid #e2dccd;padding:14px 10px;position:sticky;top:62px;align-self:start;height:calc(100vh - 62px);overflow:auto}
+  .side button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:6px;background:none;border:none;font-size:14.5px;color:#33465a;margin-bottom:2px}
+  .side button:hover{background:#efe9db}
+  .side button.on{background:#0b1622;color:#fff}
+  .editor{padding:22px 24px 60px;overflow:auto;max-height:calc(100vh - 62px)}
+  .editor h2{font-size:22px;margin-bottom:4px}
+  .lead{color:#6c7a88;font-size:14px;margin-bottom:18px}
+  .preview{border-left:1px solid #e2dccd;background:#dcd6c9;position:sticky;top:62px;height:calc(100vh - 62px)}
+  .preview iframe{width:100%;height:100%;border:0;background:#fff}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px;color:#1c2b3a}
+  .field .hint{font-size:12.5px;color:#6c7a88;margin-top:3px}
+  input[type=text],input[type=number],textarea{width:100%;padding:9px 11px;border:1px solid #d4ccb9;border-radius:6px;font:inherit;background:#fff}
+  input:focus,textarea:focus{outline:2px solid #e8934a33;border-color:#e8934a}
+  textarea{resize:vertical;min-height:64px}
+  .chk{display:flex;gap:8px;align-items:center;font-weight:600}
+  details.item,details.grp{background:#fff;border:1px solid #e2dccd;border-radius:8px;margin-bottom:10px}
+  details>summary{list-style:none;padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px}
+  details>summary::-webkit-details-marker{display:none}
+  details>summary::before{content:'▸';color:#e8934a;transition:transform .2s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  details>.body{padding:4px 14px 12px;border-top:1px solid #f0ebde}
+  .sum-t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sum-t em{font-style:normal;color:#6c7a88;font-weight:400}
+  .mini{border:1px solid #d4ccb9;background:#fff;border-radius:5px;padding:3px 8px;font-size:13px}
+  .mini:hover{background:#efe9db}.mini.del:hover{background:#fbe3dc;border-color:#e0a595}
+  .add{border:1.5px dashed #cdbf9f;background:#fbf9f4;border-radius:8px;padding:10px;width:100%;font-weight:600;color:#7a6a45;margin:2px 0 14px}
+  .add:hover{background:#f4eedd}
+  .imgrow{display:flex;gap:10px;align-items:flex-start}
+  .thumb{width:84px;height:56px;border-radius:5px;background:#e8e2d2 center/cover;flex-shrink:0;border:1px solid #d4ccb9}
+  .imgbtns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .help{background:#fff8ea;border:1px solid #f0d9a8;border-radius:8px;padding:12px 14px;margin:0 0 18px;font-size:14px}
+  .help summary{font-weight:600;cursor:pointer}
+  .help ol{margin:8px 0 0 20px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b1622;color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
+  .toast.on{opacity:1}
+  .status{font-size:12.5px;color:#a9b3bd}
+  @media (max-width:1100px){.layout{grid-template-columns:170px 1fr}.preview{display:none}.preview.show{display:block;position:fixed;inset:62px 0 0 0;height:auto;z-index:15}}
+  @media (max-width:700px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;display:flex;overflow:auto;gap:4px;padding:8px}.side button{white-space:nowrap;width:auto}.editor{max-height:none}}
+  .modal{position:fixed;inset:0;background:rgba(6,12,20,.7);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.on{display:flex}
+  .modal .card{background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px 24px}
+  .modal h3{font-size:19px;margin-bottom:6px}
+  .modal p{color:#4a5a6a;font-size:14px;margin-bottom:12px}
+  .modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+  .modal .btn{color:#0c1620;border-color:#cdbf9f}.modal .btn.primary{color:#0b1622}
+  .modal ol{margin:6px 0 0 20px;font-size:13.5px;color:#33465a}.modal ol li{margin-bottom:4px}
+  .busy{opacity:.6;pointer-events:none}
+  .only-small{display:none}@media (max-width:1100px){.only-small{display:inline-block}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Panel edycji — <span id="brand">Aero Visuals</span><small id="status" class="status">Wersja robocza zapisuje się automatycznie w tej przeglądarce</small></h1>
+  <button class="btn only-small" id="btnPrev">Podgląd</button>
+  <label class="btn" for="fileIn">Wczytaj content.js</label><input type="file" id="fileIn" accept=".js,.json,.txt" hidden>
+  <button class="btn" id="btnReset">Przywróć z content.js</button>
+  <button class="btn" id="btnCfg" title="Ustawienia publikowania">⚙ Publikowanie</button>
+  <button class="btn" id="btnDl">⬇ Pobierz content.js</button>
+  <button class="btn primary" id="btnPub">🚀 Opublikuj na stronie</button>
+</div>
+<div class="layout">
+  <nav class="side" id="side"></nav>
+  <main class="editor" id="editor"></main>
+  <aside class="preview" id="preview"><iframe id="frame" src="index.html" title="Podgląd strony"></iframe></aside>
+</div>
+<div class="modal" id="modal"><div class="card">
+  <h3>Publikowanie jednym kliknięciem</h3>
+  <p>Wpisz raz dane swojego konta GitHub (hosting strony). Potem przycisk „Opublikuj” zapisze zmiany od razu na stronie — bez pobierania i wgrywania plików. Dane zostają tylko w tej przeglądarce.</p>
+  <div class="field"><label>Login GitHub (właściciel)</label><input type="text" id="cOwner" placeholder="np. jan-kowalski"></div>
+  <div class="field"><label>Nazwa repozytorium</label><input type="text" id="cRepo" placeholder="np. aero-visuals"></div>
+  <div class="field"><label>Gałąź</label><input type="text" id="cBranch" placeholder="main"></div>
+  <div class="field"><label>Plik z treścią</label><input type="text" id="cPath" placeholder="content.js"></div>
+  <div class="field"><label>Token dostępu (hasło tylko do tego jednego repozytorium)</label><input type="text" id="cToken" placeholder="github_pat_…" autocomplete="off"><div class="hint">Nikomu go nie udostępniaj. Jak go zrobić: rozwiń „Instrukcja” poniżej.</div></div>
+  <details class="help"><summary>Instrukcja: jak zdobyć token (1 raz, ok. 3 minuty)</summary><ol>
+    <li>Zaloguj się na github.com → zdjęcie profilu → <b>Settings</b> → na dole <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+    <li>Nazwa: np. „Aero Visuals panel”. Expiration: najdłuższy możliwy (np. 1 rok).</li>
+    <li><b>Repository access</b> → „Only select repositories” → wybierz repozytorium ze stroną.</li>
+    <li><b>Permissions → Repository permissions → Contents → Read and write</b>.</li>
+    <li>Kliknij <b>Generate token</b> i skopiuj go (pokazuje się tylko raz) → wklej wyżej.</li></ol></details>
+  <div class="row"><button class="btn" id="cLoad">Wczytaj aktualną treść ze strony</button><button class="btn" id="cClose">Zamknij</button><button class="btn primary" id="cSave">Zapisz ustawienia</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var ORIGINAL = JSON.parse(JSON.stringify(window.SITE_CONTENT || {}));
+  var DRAFT_KEY = 'aero_visuals_draft_v1';
+  var data = JSON.parse(JSON.stringify(ORIGINAL));
+  try { var dr = localStorage.getItem(DRAFT_KEY); if (dr) { var d = JSON.parse(dr); if (d && d.hero) { data = d; } } } catch(e){}
+
+  var TOP = { ogolne:'Ogólne', kontakt:'Kontakt', hero:'Góra strony', onas:'O mnie', statystyki:'Liczby', galeria:'Galeria zdjęć', uslugi:'Usługi', cennik:'Cennik i promocje', proces:'Współpraca (kroki)' };
+  var LEAD = {
+    ogolne:'Nazwa marki i tekst w stopce.',
+    kontakt:'Zmiana e-maila tutaj zmienia też adres, na który trafiają wiadomości z formularza (przy pierwszej wiadomości FormSubmit poprosi o potwierdzenie nowego adresu).',
+    hero:'Pierwszy ekran strony: plakietki, duży napis, zdjęcie w tle i napis o wysokości lotu.',
+    onas:'Sekcja „O mnie”. Pogrubienie: otocz słowa gwiazdkami, np. **2 lat**. Nowa linia w nagłówku = Enter.',
+    statystyki:'Cztery kafelki z liczbami. „Dopisek” to np. + albo słowo pod liczbą (zostaw puste, jeśli niepotrzebny).',
+    galeria:'Zdjęcia w galerii. Możesz wkleić link albo wgrać własne zdjęcie z komputera (zostanie zmniejszone automatycznie).',
+    uslugi:'Zakładki z ofertą — każda ma 2 zdjęcia, listę usług i notatkę.',
+    cennik:'Ceny, promocje i opisy. Cena „Razem” liczy się sama: zdjęcia + wideo z rabatem (pole „Rabat na wideo w %”). Puste pole ceny = wiersz się nie pokaże.',
+    proces:'Cztery kroki współpracy (numery nadawane automatycznie).'
+  };
+  var L = { marka:'Nazwa marki', stopka:'Tekst w stopce', naglowek:'Nagłówek', opis:'Opis', znacznik:'Mała etykieta nad nagłówkiem', email:'E-mail (tu trafiają zapytania z formularza)', telefon:'Telefon', spolecznosci:'Napis o social media (puste = ukryty)', tematFormularza:'Temat e-maila z formularza',
+    odznaki:'Plakietki', tekst:'Tekst', tytul1:'Napis — linia 1', tytul2:'Napis — linia 2', tytulAkcent:'Napis — linia 3 (pomarańczowa, kursywa)', przycisk1:'Przycisk 1', przycisk2:'Przycisk 2', zdjecie:'Zdjęcie', wysokosc:'Wysokość lotu (liczba, metry)', wysokoscOpis:'Wyjaśnienie wysokości',
+    akapity:'Akapity', notatka:'Notatka / ramka', liczba:'Liczba', sufiks:'Dopisek (np. + albo słowo)', etykieta:'Podpis pod liczbą', zdjecia:'Zdjęcia', podpis:'Podpis zdjęcia', url:'Zdjęcie (link lub z komputera)',
+    zakladki:'Zakładki', nazwa:'Nazwa', pozycje:'Usługi na liście', tytul:'Tytuł',
+    wideoRabat:'Rabat na wideo w % (przy zamówieniu ze zdjęciami)', promocje:'Promocje (3 kafelki)', legenda:'Objaśnienie cennika (3 pola). Wpisz {rabat}, a pokaże się procent', grupy:'Grupy cennika', karty:'Karty cenowe', polecane:'Wyróżnij kartę (ciemna, plakietka „Polecane”)', wiersze:'Dodatkowe wiersze cen', cena:'Cena (zł)', uwaga:'Dopisek pod kartą', tracking:'Sesja trackingowa pojazdu', kroki:'Kroki' };
+  var HINT = { zdjecia_num:'Cena samych zdjęć. Zostaw puste, jeśli nie dotyczy.', wideo:'Cena samego wideo. Zostaw puste, jeśli nie dotyczy.', wiersze:'Np. „Pakiet 3 filmików — 500”. Używaj, gdy karta nie ma zwykłego układu Zdjęcia/Wideo.', opis_cennik:'Możesz użyć {rabat} — wstawi się procent rabatu.' };
+  var NUM = { liczba:1, zdjecia:0, wideo:1, cena:1, wideoRabat:1, wysokosc:1 };
+  var NUMKEYS = ['liczba','wideo','cena','wideoRabat','wysokosc'];
+  var LONG = { opis:1, tekst:1, notatka:1, uwaga:1, naglowek:1, wysokoscOpis:1 };
+  var cur = 'ogolne';
+
+  function h(tag, attrs){ var el = document.createElement(tag); for (var k in (attrs||{})) { if (k === 'class') el.className = attrs[k]; else if (k === 'text') el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); } for (var i = 2; i < arguments.length; i++){ var c = arguments[i]; if (c) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); } return el; }
+  function toast(t){ var e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); setTimeout(function(){ e.classList.remove('on'); }, 2200); }
+
+  var timer;
+  function changed(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); document.getElementById('status').textContent = 'Zapisano wersję roboczą w tej przeglądarce · rozmiar content.js: ' + Math.round(JSON.stringify(data).length / 1024) + ' KB'; }
+      catch(e){ document.getElementById('status').textContent = 'Uwaga: za dużo danych na wersję roboczą — pobierz plik content.js, żeby nie stracić zmian'; }
+      post();
+    }, 250);
+  }
+  function post(){ var f = document.getElementById('frame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type:'aero-content', data: data }, '*'); }
+  document.getElementById('frame').addEventListener('load', function(){ setTimeout(post, 150); });
+
+  function summaryText(item){ var keys = ['nazwa','tytul','etykieta','tekst','podpis','url','znacznik']; for (var i = 0; i < keys.length; i++){ var v = item[keys[i]]; if (typeof v === 'string' && v && v.indexOf('data:') !== 0) return v.length > 52 ? v.slice(0, 52) + '…' : v; } return ''; }
+  function blankLike(v){ if (Array.isArray(v)) return v.length ? [blankLike(v[0])] : []; if (v && typeof v === 'object'){ var o = {}; for (var k in v) o[k] = blankLike(v[k]); return o; } if (typeof v === 'number') return ''; if (typeof v === 'boolean') return false; return ''; }
+
+  function compress(file, cb){
+    var rd = new FileReader();
+    rd.onload = function(){ var im = new Image(); im.onload = function(){ var m = 1600, sc = Math.min(1, m / Math.max(im.width, im.height)); var c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', .82)); }; im.src = rd.result; };
+    rd.readAsDataURL(file);
+  }
+
+  function node(parent, key, label, path){
+    var v = parent[key];
+    if (Array.isArray(v)) return listUI(parent, key, label);
+    if (v && typeof v === 'object') { var d = h('details', { class:'grp', open:'' }, h('summary', { text: label }), null); var b = h('div', { class:'body' }); for (var k in v) b.appendChild(node(v, k, L[k] || k)); d.appendChild(b); return d; }
+    return leaf(parent, key, label);
+  }
+  function leaf(parent, key, label){
+    var v = parent[key], f = h('div', { class:'field' });
+    if (typeof v === 'boolean') { var cb = h('input', { type:'checkbox' }); cb.checked = v; cb.onchange = function(){ parent[key] = cb.checked; changed(); }; f.appendChild(h('label', { class:'chk' }, cb, label)); return f; }
+    f.appendChild(h('label', { text: label }));
+    var isNum = (typeof v === 'number') || NUM.hasOwnProperty(key);
+    if (key === 'url' || key === 'zdjecie') {
+      var row = h('div', { class:'imgrow' }), th = h('div', { class:'thumb' }), col = h('div', { style:'flex:1;min-width:0' });
+      var setTh = function(){ th.innerHTML = ''; var u = parent[key]; if (u){ var im = document.createElement('img'); im.referrerPolicy = 'no-referrer'; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:4px'; im.onerror = function(){ im.remove(); }; im.src = u; th.appendChild(im); } };
+      var inp = h('input', { type:'text', placeholder:'https://… (link do zdjęcia)' });
+      var drawInp = function(){ var isData = (parent[key] || '').indexOf('data:') === 0; inp.style.display = isData ? 'none' : ''; note.style.display = isData ? '' : 'none'; inp.value = isData ? '' : (parent[key] || ''); };
+      var note = h('div', { class:'hint', text:'✔ Wgrane z komputera (zapisane w content.js)' });
+      inp.oninput = function(){ parent[key] = inp.value.trim(); setTh(); changed(); };
+      var file = h('input', { type:'file', accept:'image/*', hidden:'' });
+      file.onchange = function(){ if (file.files[0]) compress(file.files[0], function(du){ parent[key] = du; setTh(); drawInp(); changed(); toast('Zdjęcie wgrane i zmniejszone'); }); };
+      var up = h('button', { class:'mini', type:'button', text:'Wgraj z komputera' }); up.onclick = function(){ file.click(); };
+      var clr = h('button', { class:'mini del', type:'button', text:'Wyczyść' }); clr.onclick = function(){ parent[key] = ''; setTh(); drawInp(); changed(); };
+      col.appendChild(inp); col.appendChild(note); col.appendChild(h('div', { class:'imgbtns' }, up, clr, file));
+      row.appendChild(th); row.appendChild(col); f.appendChild(row); setTh(); drawInp(); return f;
+    }
+    var el;
+    if (isNum) { el = h('input', { type:'number', step:'any' }); el.value = v === '' || v == null ? '' : v; el.oninput = function(){ parent[key] = el.value === '' ? '' : Number(el.value); changed(); }; }
+    else if (LONG[key] || (typeof v === 'string' && (v.length > 70 || v.indexOf('\n') >= 0))) { el = h('textarea', { rows: key === 'naglowek' ? 2 : 3 }); el.value = v || ''; el.oninput = function(){ parent[key] = el.value; changed(); }; }
+    else { el = h('input', { type:'text' }); el.value = v == null ? '' : v; el.oninput = function(){ parent[key] = el.value; changed(); }; }
+    f.appendChild(el);
+    var hint = (key === 'zdjecia' ? HINT.zdjecia_num : HINT[key]); if (key === 'opis' && cur === 'cennik') hint = HINT.opis_cennik;
+    if (key === 'zdjecia' && typeof v !== 'number' && v !== '') hint = null;
+    if (hint) f.appendChild(h('div', { class:'hint', text: hint }));
+    return f;
+  }
+  function listUI(parent, key, label){
+    var arr = parent[key], wrap = h('div', { class:'field' });
+    wrap.appendChild(h('label', { text: label }));
+    if (key === 'wiersze') wrap.appendChild(h('div', { class:'hint', text: HINT.wiersze, style:'margin:-2px 0 6px' }));
+    if (key === 'zdjecia' && arr.length && typeof arr[0] === 'object') { /* lista zdjęć */ }
+    arr.forEach(function(item, i){
+      var isObj = item && typeof item === 'object';
+      var sum = h('summary', null, h('span', { class:'sum-t' }, (i + 1) + '. ', h('em', { text: isObj ? summaryText(item) : String(item) })));
+      var up = h('button', { class:'mini', type:'button', text:'↑' }), dn = h('button', { class:'mini', type:'button', text:'↓' }), rm = h('button', { class:'mini del', type:'button', text:'Usuń' });
+      [up, dn, rm].forEach(function(b){ sum.appendChild(b); });
+      up.onclick = function(e){ e.preventDefault(); if (i > 0){ var t = arr[i-1]; arr[i-1] = arr[i]; arr[i] = t; changed(); draw(); } };
+      dn.onclick = function(e){ e.preventDefault(); if (i < arr.length - 1){ var t = arr[i+1]; arr[i+1] = arr[i]; arr[i] = t; changed(); draw(); } };
+      rm.onclick = function(e){ e.preventDefault(); if (confirm('Usunąć tę pozycję?')){ arr.splice(i, 1); changed(); draw(); } };
+      var body = h('div', { class:'body' });
+      if (isObj) for (var k in item) body.appendChild(node(item, k, L[k] || k)); else body.appendChild(leaf(arr, i, label));
+      wrap.appendChild(h('details', { class:'item' }, sum, body));
+    });
+    var add = h('button', { class:'add', type:'button', text:'+ Dodaj pozycję' });
+    add.onclick = function(){ arr.push(arr.length ? blankLike(arr[arr.length - 1]) : ''); changed(); draw(); };
+    wrap.appendChild(add);
+    return wrap;
+  }
+
+  function draw(){
+    var ed = document.getElementById('editor'), sc = ed.scrollTop; ed.innerHTML = '';
+    ed.appendChild(h('h2', { text: TOP[cur] }));
+    ed.appendChild(h('p', { class:'lead', text: LEAD[cur] || '' }));
+    var help = h('details', { class:'help' }, h('summary', { text:'Jak opublikować zmiany na stronie? (kliknij)' }), h('ol', null,
+      h('li', { text:'Raz ustaw publikowanie: przycisk „⚙ Publikowanie” (login GitHub, repozytorium, token).' }),
+      h('li', { text:'Edytujesz treść — podgląd po prawej pokazuje, jak będzie wyglądać strona.' }),
+      h('li', { text:'Klikasz „🚀 Opublikuj na stronie”. Po 1–2 minutach zmiany widzą wszyscy. Bez pobierania plików.' }),
+      h('li', { text:'Bez ustawień? Użyj „Pobierz content.js” i podmień plik ręcznie.' })));
+    if (cur === 'ogolne') ed.appendChild(help);
+    var sec = data[cur];
+    if (Array.isArray(sec)) ed.appendChild(listUI(data, cur, TOP[cur]));
+    else for (var k in sec) ed.appendChild(node(sec, k, L[k] || k));
+    ed.scrollTop = sc;
+    document.getElementById('brand').textContent = (data.ogolne && data.ogolne.marka) || 'Aero Visuals';
+    side();
+  }
+  function side(){
+    var s = document.getElementById('side'); s.innerHTML = '';
+    Object.keys(TOP).forEach(function(k){ var b = h('button', { text: TOP[k], class: k === cur ? 'on' : '' }); b.onclick = function(){ cur = k; draw(); }; s.appendChild(b); });
+  }
+
+  document.getElementById('btnDl').onclick = function(){
+    var txt = '/* TREŚĆ STRONY — ten plik tworzy panel admin.html. Podmień go w folderze obok index.html. */\nwindow.SITE_CONTENT = ' + JSON.stringify(data, null, 2) + ';\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type:'text/javascript' })); a.download = 'content.js'; document.body.appendChild(a); a.click(); a.remove();
+    toast('Pobrano content.js — podmień nim stary plik w folderze strony');
+  };
+  document.getElementById('fileIn').onchange = function(e){
+    var f = e.target.files[0]; if (!f) return; var r = new FileReader();
+    r.onload = function(){ try { var t = r.result, d = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); if (!d.hero) throw 0; data = d; changed(); draw(); toast('Wczytano plik'); } catch(err){ alert('To nie wygląda na prawidłowy plik content.js'); } };
+    r.readAsText(f); e.target.value = '';
+  };
+  document.getElementById('btnReset').onclick = function(){ if (confirm('Odrzucić zmiany robocze i wrócić do treści z pliku content.js?')){ data = JSON.parse(JSON.stringify(ORIGINAL)); try { localStorage.removeItem(DRAFT_KEY); } catch(e){} draw(); post(); toast('Przywrócono treść z content.js'); } };
+  document.getElementById('btnPrev').onclick = function(){ document.getElementById('preview').classList.toggle('show'); };
+
+  /* ===== publikowanie przez GitHub (bez pobierania plików) ===== */
+  var CFG_KEY = 'aero_visuals_publish_cfg';
+  function cfg(){ try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch(e){ return {}; } }
+  function contentText(){ return '/* TREŚĆ STRONY — ten plik tworzy panel admin.html. */\nwindow.SITE_CONTENT = ' + JSON.stringify(data, null, 2) + ';\n'; }
+  function b64(str){ var bytes = new TextEncoder().encode(str), bin = ''; for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+  function unb64(b){ var bin = atob(b.replace(/\s/g, '')), bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+  function apiBase(c){ return 'https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) + '/contents/' + (c.path || 'content.js').split('/').map(encodeURIComponent).join('/'); }
+  function hdr(c){ return { 'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json' }; }
+  function niceErr(status){
+    if (status === 401) return 'Token jest nieprawidłowy albo wygasł — zrób nowy w ustawieniach (⚙ Publikowanie).';
+    if (status === 403) return 'Brak uprawnień — token musi mieć dostęp „Contents: Read and write” do tego repozytorium.';
+    if (status === 404) return 'Nie znaleziono repozytorium lub pliku — sprawdź login, nazwę repozytorium i gałąź.';
+    return 'Nie udało się (kod ' + status + '). Spróbuj ponownie za chwilę.';
+  }
+  function getSha(c){ return fetch(apiBase(c) + '?ref=' + encodeURIComponent(c.branch || 'main') + '&t=' + Date.now(), { headers: hdr(c) }).then(function(r){ if (r.status === 404) return null; if (!r.ok) throw { status: r.status }; return r.json().then(function(j){ return j.sha; }); }); }
+  function putFile(c, sha){ var body = { message: 'Aktualizacja treści strony (panel admin)', content: b64(contentText()), branch: c.branch || 'main' }; if (sha) body.sha = sha; return fetch(apiBase(c), { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr(c)), body: JSON.stringify(body) }); }
+  function setBusy(b){ var el = document.getElementById('btnPub'); el.classList.toggle('busy', b); el.textContent = b ? 'Publikuję…' : '🚀 Opublikuj na stronie'; }
+  function publish(){
+    var c = cfg();
+    if (!c.owner || !c.repo || !c.token){ openModal(); toast('Najpierw uzupełnij ustawienia publikowania'); return; }
+    setBusy(true);
+    getSha(c).then(function(sha){ return putFile(c, sha); })
+      .then(function(r){ if (r.status === 409 || r.status === 422) return getSha(c).then(function(sha){ return putFile(c, sha); }); return r; })
+      .then(function(r){ if (!r.ok) throw { status: r.status }; ORIGINAL = JSON.parse(JSON.stringify(data)); toast('✔ Opublikowano! Zmiany będą widoczne na stronie za ok. 1–2 minuty.'); })
+      .catch(function(e){ alert(e && e.status ? niceErr(e.status) : 'Brak połączenia z internetem albo blokada przeglądarki. Spróbuj ponownie.'); })
+      .then(function(){ setBusy(false); });
+  }
+  function loadLive(){
+    var c = readForm(); if (!c.owner || !c.repo || !c.token){ alert('Uzupełnij login, repozytorium i token.'); return; }
+    fetch(apiBase(c) + '?ref=' + encodeURIComponent(c.branch || 'main') + '&t=' + Date.now(), { headers: Object.assign({}, hdr(c), { 'Accept': 'application/vnd.github.raw+json' }) })
+      .then(function(r){ if (!r.ok) throw { status: r.status }; return r.text(); })
+      .then(function(t){ var d = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); if (!d.hero) throw 0; data = d; ORIGINAL = JSON.parse(JSON.stringify(d)); changed(); draw(); toast('Wczytano aktualną treść ze strony'); closeModal(); })
+      .catch(function(e){ alert(e && e.status ? niceErr(e.status) : 'Nie udało się wczytać treści.'); });
+  }
+  function readForm(){ var g = function(i){ return document.getElementById(i).value.trim(); }; return { owner: g('cOwner'), repo: g('cRepo'), branch: g('cBranch') || 'main', path: g('cPath') || 'content.js', token: g('cToken') }; }
+  function openModal(){ var c = cfg(); document.getElementById('cOwner').value = c.owner || ''; document.getElementById('cRepo').value = c.repo || ''; document.getElementById('cBranch').value = c.branch || ''; document.getElementById('cPath').value = c.path || ''; document.getElementById('cToken').value = c.token || ''; document.getElementById('modal').classList.add('on'); }
+  function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+  document.getElementById('btnPub').onclick = publish;
+  document.getElementById('btnCfg').onclick = openModal;
+  document.getElementById('cClose').onclick = closeModal;
+  document.getElementById('cLoad').onclick = loadLive;
+  document.getElementById('cSave').onclick = function(){ try { localStorage.setItem(CFG_KEY, JSON.stringify(readForm())); toast('Zapisano ustawienia'); } catch(e){ alert('Przeglądarka nie pozwala zapisać ustawień.'); } closeModal(); };
+  window.__pub = { publish: publish, b64: b64, unb64: unb64 };
+
+  draw();
+})();
+</script>
+</body>
+</html>
