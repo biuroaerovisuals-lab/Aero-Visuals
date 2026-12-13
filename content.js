@@ -1,7 +1,7 @@
 /* TREŚĆ STRONY — ten plik tworzy panel admin.html. */
 window.SITE_CONTENT = {
   "ogolne": {
-    "marka": "Aero Visuals",
+    "marka": "Aero Visuals.com",
     "stopka": "Licencje A1 · A2 · A3 — loty zgodne z przepisami EASA. © 2026"
   },
   "kontakt": {
@@ -15,7 +15,7 @@ window.SITE_CONTENT = {
   "hero": {
     "odznaki": [
       {
-        "tekst": "Licencja A1gfsgsgsdg\n\n"
+        "tekst": "Licencja A1\n\n\n"
       },
       {
         "tekst": "Licencja A2"
