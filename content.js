@@ -1,5 +1,4 @@
-/* TREŚĆ STRONY — ten plik tworzy i zapisuje panel admin.html.
-   Możesz go też edytować ręcznie (zwykły tekst), ale łatwiej zrobić to w panelu. */
+/* TREŚĆ STRONY — ten plik tworzy panel admin.html. */
 window.SITE_CONTENT = {
   "ogolne": {
     "marka": "Aero Visuals",
@@ -232,7 +231,7 @@ window.SITE_CONTENT = {
     ]
   },
   "cennik": {
-    "znacznik": "Cennik",
+    "znacznik": "Próba",
     "naglowek": "Cennik usług.",
     "opis": "Ceny podane za jedną sesję. Wybierasz: same zdjęcia, sam film albo jedno i drugie — gdy zamawiasz razem, wideo jest o {rabat}% tańsze.",
     "wideoRabat": 50,
