@@ -15,7 +15,7 @@ window.SITE_CONTENT = {
   "hero": {
     "odznaki": [
       {
-        "tekst": "Licencja A1"
+        "tekst": "Licencja A1dfwsdfwfwfwfwfw\n"
       },
       {
         "tekst": "Licencja A2"
