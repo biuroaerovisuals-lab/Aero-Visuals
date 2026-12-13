@@ -446,7 +446,7 @@ window.SITE_CONTENT = {
     "naglowek": "Jak wygląda zlecenie krok po kroku.",
     "kroki": [
       {
-        "tytul": "Rozmowa i wycena",
+        "tytul": "Rozmowa i wycena mmmmmmmmmmm",
         "tekst": "Piszesz do mnie z pomysłem — ustalamy zakres, termin i cenę, dopasowaną do Twoich potrzeb."
       },
       {
